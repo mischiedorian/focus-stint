@@ -33,8 +33,8 @@ So far the app has only been tested on macOS 27 with Xcode 27.
 **Open Terminal and run:**
 
 ```sh
-git clone https://github.com/mischiedorian/focusstint.git
-cd focusstint
+git clone https://github.com/mischiedorian/focus-stint.git
+cd focus-stint
 ./install.sh
 ```
 
@@ -97,7 +97,7 @@ If your devices share their Focus, your iPhone goes quiet too. You can change th
 
 ## Update
 
-Run this in the `focusstint` folder. It closes the app, so finish your session first:
+Run this in the `focus-stint` folder. It closes the app, so finish your session first:
 
 ```sh
 git pull
