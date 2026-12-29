@@ -7,12 +7,16 @@ struct TimerPopover: View {
     let doNotDisturb: DoNotDisturb
     let focusShortcut: FocusShortcut
     let history: FocusHistory
+    let preferences: Preferences
     let showStatistics: () -> Void
+    let showSettings: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
             if session.phase == .idle {
-                SetupView(session: session, doNotDisturb: doNotDisturb, focusShortcut: focusShortcut)
+                SetupView(
+                    session: session, focusTimes: preferences.focusTimes,
+                    doNotDisturb: doNotDisturb, focusShortcut: focusShortcut)
             } else {
                 RunningView(session: session)
             }
@@ -22,11 +26,16 @@ struct TimerPopover: View {
                     .monospacedDigit()
                 Spacer()
                 Button("Statistics", action: showStatistics)
+                    .buttonStyle(PanelButtonStyle())
             }
-            Button("Quit FocusStint") { NSApp.terminate(nil) }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Button("Quit FocusStint") { NSApp.terminate(nil) }
+                Spacer()
+                Button("Settings…", action: showSettings)
+                    .keyboardShortcut(",")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
         }
         .padding(16)
         .frame(width: 280)
@@ -35,9 +44,9 @@ struct TimerPopover: View {
 
 private struct SetupView: View {
     let session: PomodoroSession
+    let focusTimes: [Int]
     let doNotDisturb: DoNotDisturb
     let focusShortcut: FocusShortcut
-    private let presets = [25, 50, 90]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -46,10 +55,11 @@ private struct SetupView: View {
                     title: "Focus", value: session.focusMinutes, step: 5,
                     range: PomodoroSession.focusRange, onChange: session.setFocusMinutes)
                 HStack(spacing: 8) {
-                    ForEach(presets, id: \.self) { minutes in
-                        Button { session.setFocusMinutes(minutes) } label: {
-                            Text("\(minutes) min").frame(maxWidth: .infinity)
+                    ForEach(focusTimes.indices, id: \.self) { index in
+                        Button { session.setFocusMinutes(focusTimes[index]) } label: {
+                            Text("\(focusTimes[index]) min").frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(PanelButtonStyle(isSelected: focusTimes[index] == session.focusMinutes))
                     }
                 }
             }
@@ -65,13 +75,9 @@ private struct SetupView: View {
 
             DoNotDisturbRow(doNotDisturb: doNotDisturb, focusShortcut: focusShortcut)
 
-            Button { session.start() } label: {
-                Text("Start focus").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(.tomato)
-            .keyboardShortcut(.defaultAction)
+            Button("Start focus") { session.start() }
+                .buttonStyle(MainButtonStyle())
+                .keyboardShortcut(.defaultAction)
         }
     }
 }
@@ -128,9 +134,9 @@ private struct RunningView: View {
                     .foregroundStyle(.secondary)
             }
             Button { session.cancel() } label: {
-                Text("Stop").frame(maxWidth: .infinity)
+                Text("Stop").frame(maxWidth: .infinity, minHeight: 34)
             }
-            .controlSize(.large)
+            .buttonStyle(PanelButtonStyle())
         }
     }
 }
@@ -143,35 +149,14 @@ private struct MinutesRow: View {
     let range: ClosedRange<Int>
     let onChange: (Int) -> Void
 
-    @State private var text = ""
-    @FocusState private var isEditing: Bool
-
     var body: some View {
         HStack(spacing: 8) {
             Text(title).font(.headline)
             Spacer()
-            TextField(title, text: $text)
-                .labelsHidden()
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .frame(width: 48)
-                .focused($isEditing)
+            MinutesField(title: title, value: value, range: range, onChange: onChange)
             Text("min").foregroundStyle(.secondary)
             Stepper(title, value: Binding(get: { value }, set: { onChange($0) }), in: range, step: step)
                 .labelsHidden()
-        }
-        .onAppear { text = String(value) }
-        // Applied while typing, so clicking Start never uses an outdated number.
-        .onChange(of: text) {
-            guard let typed = Int(text) else { return }
-            onChange(min(max(typed, range.lowerBound), range.upperBound))
-            if !range.contains(typed) { text = String(min(max(typed, range.lowerBound), range.upperBound)) }
-        }
-        .onChange(of: value) {
-            if Int(text) != value { text = String(value) }
-        }
-        .onChange(of: isEditing) {
-            if !isEditing { text = String(value) }
         }
     }
 }

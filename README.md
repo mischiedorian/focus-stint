@@ -16,6 +16,7 @@ a few more minutes.
 - Shows the countdown in the menu bar
 - Darkens every connected screen during a break and blocks clicks on the apps behind
 - Shows how much you focused each day of the last year, saved in iCloud Drive
+- Lets you choose your own focus times, and a light or dark look
 - Can turn on Do Not Disturb while you focus, then bring back the Focus you had before
 
 ## Install
@@ -48,7 +49,7 @@ To start it automatically, add it in **System Settings > General > Login Items**
 
 ## Use
 
-<img src="docs/setup.png" width="280" alt="The setup panel, with focus time, break time, a Do Not Disturb checkbox and a Start focus button">
+<img src="docs/setup.png" width="352" alt="The setup panel, with focus time, break time, a Do Not Disturb checkbox and a Start focus button">
 
 1. **Click the timer icon** in the menu bar.
 2. **Set the focus time.** Type the minutes, or pick 25, 50 or 90. The break is suggested
@@ -63,6 +64,14 @@ To start it automatically, add it in **System Settings > General > Login Items**
    session starts when you start it.
 
 If your Mac sleeps past the end of the focus time, that sleep counts as break time.
+
+### Settings
+
+Click **Settings…** in the panel to change:
+
+- **Focus times:** the three buttons in the panel, 25, 50 and 90 minutes at first
+- **Appearance:** Light, Dark, or System to follow your Mac. The break screen is always
+  dark.
 
 ### Statistics
 
@@ -132,8 +141,8 @@ swift build && FOCUSSTINT_SECONDS_PER_MINUTE=1 .build/debug/FocusStint
 
 | Path | Contents |
 | --- | --- |
-| `Sources/FocusStintCore` | Timer, statistics and Do Not Disturb logic, without any UI |
-| `Sources/FocusStint` | Menu bar item, setup panel, statistics window and break screen |
+| `Sources/FocusStintCore` | Timer, statistics, settings and Do Not Disturb logic, without any UI |
+| `Sources/FocusStint` | Menu bar item, setup panel, windows and break screen |
 | `Tests` | Tests for `FocusStintCore` |
 | `Resources` | The app icon, and the signed shortcut that switches Focus |
 | `scripts/make-dnd-shortcut.py` | Rebuilds that shortcut |

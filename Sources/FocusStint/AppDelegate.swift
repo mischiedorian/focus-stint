@@ -11,7 +11,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
     private let history = FocusHistory(localFile: AppDelegate.historyFile, cloudFolder: AppDelegate.cloudFolder)
-    private var statisticsWindow: NSWindow?
+    private let preferences = Preferences()
+    private var windows: [NSWindow] = []
+    private lazy var statisticsWindow = makeWindow("Focus statistics", StatisticsView(history: history))
+    private lazy var settingsWindow = makeWindow("Settings", SettingsView(preferences: preferences))
     private var previousApp: NSRunningApplication?
     private var wasFocusing = false
     private var ticker: Timer?
@@ -30,11 +33,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         let content = NSHostingController(rootView: TimerPopover(
             session: session, doNotDisturb: doNotDisturb, focusShortcut: focusShortcut,
-            history: history, showStatistics: { [weak self] in self?.showStatistics() }))
+            history: history, preferences: preferences,
+            showStatistics: { [weak self] in self?.showStatistics() },
+            showSettings: { [weak self] in self?.showSettings() }))
         content.sizingOptions = .preferredContentSize
         popover.contentViewController = content
         popover.behavior = .transient
         popover.delegate = self
+        applyAppearance()
+        preferences.onAppearanceChange = { [weak self] in self?.applyAppearance() }
 
         session.onUpdate = { [weak self] in self?.sync() }
         session.onFocused = { [weak self] seconds, date in self?.history.add(seconds, on: date) }
@@ -88,31 +95,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         previousApp = NSWorkspace.shared.frontmostApplication
         NSApp.activate()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        PanelBackground.add(to: popover)
         popover.contentViewController?.view.window?.makeKey()
         if doNotDisturb.isEnabled { Task { await focusShortcut.refresh() } }
     }
 
     private func showStatistics() {
+        show(statisticsWindow)
+        Task { await history.sync() }
+    }
+
+    private func showSettings() {
+        show(settingsWindow)
+    }
+
+    private func show(_ window: NSWindow) {
         // The new window gets the keyboard, not the app that was in use before.
         previousApp = nil
         popover.performClose(nil)
-
-        let window = statisticsWindow ?? makeStatisticsWindow()
-        statisticsWindow = window
         // Closing the panel makes the app in use before active again, and a plain
         // activate() leaves the window behind it.
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
-        Task { await history.sync() }
     }
 
-    private func makeStatisticsWindow() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: StatisticsView(history: history)))
-        window.title = "Focus statistics"
+    private func makeWindow(_ title: String, _ content: some View) -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: content))
+        window.title = title
+        window.appearance = chosenAppearance
+        windows.append(window)
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
         window.center()
         return window
+    }
+
+    /// Nil follows the system.
+    private var chosenAppearance: NSAppearance? {
+        switch preferences.appearance {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+
+    /// Set on each window rather than on the whole app, which would also change the menu
+    /// bar icon and make it hard to see on some wallpapers.
+    private func applyAppearance() {
+        popover.appearance = chosenAppearance
+        windows.forEach { $0.appearance = chosenAppearance }
     }
 
     /// Gives the keyboard back to the app that was in use, unless another one was clicked.
