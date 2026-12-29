@@ -79,15 +79,6 @@ was on before, such as Personal or Work, it comes back.
 If your devices share their Focus, your iPhone goes quiet too. You can change this in
 **System Settings > Focus > Share across devices**.
 
-## Troubleshooting
-
-**I can't see the timer icon.** The menu bar may be full, especially on a MacBook with a
-notch. Quit or hide a few other menu bar icons. Opening Maccydoro again from Applications
-also shows the panel.
-
-**Do Not Disturb doesn't turn on.** Open the panel. If it says a shortcut is needed, click
-**Add…** and then **Add Shortcut**.
-
 ## Update
 
 Run this in the `maccydoro` folder. It closes the app, so finish your session first:
