@@ -8,9 +8,6 @@ Set how long you want to focus and start. When the time is up, all your screens 
 and only the break timer stays lit. You can take the break, skip it, or keep working for
 a few more minutes.
 
-Maccydoro is not related to the [Maccy](https://github.com/p0deje/Maccy) clipboard manager,
-and is not affiliated with or endorsed by Apple.
-
 ![The break screen: a large countdown on a darkened screen, with buttons to work 5 more minutes or skip the break](docs/break.png)
 
 ## Features
