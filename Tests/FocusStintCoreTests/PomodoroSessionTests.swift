@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MaccydoroCore
+@testable import FocusStintCore
 
 @MainActor
 struct PomodoroSessionTests {
@@ -8,7 +8,7 @@ struct PomodoroSessionTests {
     let defaults: UserDefaults
 
     init() {
-        let suite = "MaccydoroTests-\(UUID().uuidString)"
+        let suite = "FocusStintTests-\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
     }

@@ -1,25 +1,25 @@
 #!/bin/sh
-# Builds Maccydoro, installs it in Applications and opens it. Run it again to update.
+# Builds FocusStint, installs it in Applications and opens it. Run it again to update.
 set -eu
 cd "$(dirname "$0")"
 
-name="Maccydoro"
-shortcut="Maccydoro Focus Switch"
+name="FocusStint"
+shortcut="FocusStint Switch"
 
 step() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n%s\n' "$1" >&2; exit 1; }
 has_shortcut() { shortcuts list 2>/dev/null | grep -qxF "$shortcut"; }
 
 step "Checking your Mac"
-[ "$(uname)" = Darwin ] || fail "Maccydoro only runs on macOS."
+[ "$(uname)" = Darwin ] || fail "FocusStint only runs on macOS."
 macos=$(sw_vers -productVersion)
-[ "${macos%%.*}" -ge 14 ] || fail "Maccydoro needs macOS 14 or later. This Mac has macOS $macos."
+[ "${macos%%.*}" -ge 14 ] || fail "FocusStint needs macOS 14 or later. This Mac has macOS $macos."
 
 # Use Xcode even when the Mac is set to the Command Line Tools, which may not be enough.
 if ! xcodebuild -version >/dev/null 2>&1; then
     xcode=/Applications/Xcode.app
     [ -d "$xcode" ] || xcode=$(mdfind "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'" | head -n 1)
-    [ -n "$xcode" ] || fail "Xcode is needed to build Maccydoro.
+    [ -n "$xcode" ] || fail "Xcode is needed to build FocusStint.
 Install it from the App Store, open it once, then run this script again:
 https://apps.apple.com/app/xcode/id497799835"
     export DEVELOPER_DIR="$xcode/Contents/Developer"
@@ -63,7 +63,7 @@ if ! has_shortcut && [ -t 0 ]; then
             tries=$((tries + 1))
         done
         if has_shortcut; then
-            defaults write com.mischiedorian.maccydoro doNotDisturbEnabled -bool true
+            defaults write com.mischiedorian.focusstint doNotDisturbEnabled -bool true
             echo "Done. You can turn it off in $name with the Do Not Disturb checkbox."
         else
             echo "The shortcut wasn't added. You can do it later: tick the Do Not Disturb checkbox in $name."

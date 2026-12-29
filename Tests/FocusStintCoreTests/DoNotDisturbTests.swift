@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MaccydoroCore
+@testable import FocusStintCore
 
 @MainActor
 struct DoNotDisturbTests {

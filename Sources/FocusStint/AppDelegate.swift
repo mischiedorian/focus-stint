@@ -1,5 +1,5 @@
 import AppKit
-import MaccydoroCore
+import FocusStintCore
 import SwiftUI
 
 @MainActor
@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         NSApp.setActivationPolicy(.accessory)
 
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "Maccydoro")
+            button.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "FocusStint")
             button.imagePosition = .imageLeading
             button.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
             button.target = self
@@ -148,7 +148,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if ticking {
             // Keeps macOS from slowing the timer down while the app is in the background.
             activity = ProcessInfo.processInfo.beginActivity(
-                options: .userInitiatedAllowingIdleSystemSleep, reason: "Maccydoro running")
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "FocusStint running")
             let timer = Timer(
                 timeInterval: 0.25, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
             RunLoop.main.add(timer, forMode: .common)
@@ -171,20 +171,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private static var cloudFolder: URL {
         guard secondsPerMinute == 60 else { return dataFolder.appending(path: "iCloud") }
-        return .homeDirectory.appending(path: "Library/Mobile Documents/com~apple~CloudDocs/Maccydoro")
+        return .homeDirectory.appending(path: "Library/Mobile Documents/com~apple~CloudDocs/FocusStint")
     }
 
     /// Shortened test sessions must not end up in the real statistics.
     private static var dataFolder: URL {
         secondsPerMinute == 60
-            ? .applicationSupportDirectory.appending(path: "Maccydoro")
-            : .temporaryDirectory.appending(path: "Maccydoro")
+            ? .applicationSupportDirectory.appending(path: "FocusStint")
+            : .temporaryDirectory.appending(path: "FocusStint")
     }
 
     /// Debug builds can shorten a "minute" to try the whole cycle quickly.
     private static var secondsPerMinute: TimeInterval {
         #if DEBUG
-        if let value = ProcessInfo.processInfo.environment["MACCYDORO_SECONDS_PER_MINUTE"],
+        if let value = ProcessInfo.processInfo.environment["FOCUSSTINT_SECONDS_PER_MINUTE"],
            let seconds = TimeInterval(value), seconds > 0 {
             return seconds
         }

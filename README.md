@@ -1,6 +1,6 @@
-<img src="docs/logo.png" width="160" alt="Maccydoro logo: a red kitchen timer shaped like an apple">
+<img src="docs/logo.png" width="160" alt="FocusStint logo: a red kitchen timer shaped like an apple">
 
-# Maccydoro
+# FocusStint
 
 A small Pomodoro timer for the macOS menu bar that makes sure you take your breaks.
 
@@ -33,8 +33,8 @@ So far the app has only been tested on macOS 27 with Xcode 27.
 **Open Terminal and run:**
 
 ```sh
-git clone https://github.com/mischiedorian/maccydoro.git
-cd maccydoro
+git clone https://github.com/mischiedorian/focusstint.git
+cd focusstint
 ./install.sh
 ```
 
@@ -75,7 +75,7 @@ and minutes.
 Only focus time counts: not breaks, and not time while your Mac sleeps. If you stop early,
 the minutes you did still count.
 
-Your statistics are saved in the **Maccydoro** folder in iCloud Drive. If you use Maccydoro
+Your statistics are saved in the **FocusStint** folder in iCloud Drive. If you use FocusStint
 on several Macs with the same Apple Account, their time is added together. Without iCloud
 Drive, they stay on your Mac.
 
@@ -85,7 +85,7 @@ Tick **Do Not Disturb during focus** to silence notifications while you work. It
 default.
 
 Unless you set it up during the install, macOS asks you to add a shortcut called
-**Maccydoro Focus Switch**. Click **Add Shortcut**. It is needed because macOS lets apps
+**FocusStint Switch**. Click **Add Shortcut**. It is needed because macOS lets apps
 change Focus only through the Shortcuts app. Keep the shortcut and its name, or this
 option stops working.
 
@@ -97,7 +97,7 @@ If your devices share their Focus, your iPhone goes quiet too. You can change th
 
 ## Update
 
-Run this in the `maccydoro` folder. It closes the app, so finish your session first:
+Run this in the `focusstint` folder. It closes the app, so finish your session first:
 
 ```sh
 git pull
@@ -106,10 +106,10 @@ git pull
 
 ## Uninstall
 
-Quit Maccydoro from its panel, then delete it from Applications. If you used Do Not
-Disturb, also delete **Maccydoro Focus Switch** in the Shortcuts app.
+Quit FocusStint from its panel, then delete it from Applications. If you used Do Not
+Disturb, also delete **FocusStint Switch** in the Shortcuts app.
 
-To delete your statistics too, remove the **Maccydoro** folder from iCloud Drive and from
+To delete your statistics too, remove the **FocusStint** folder from iCloud Drive and from
 `~/Library/Application Support`.
 
 ## Development
@@ -121,19 +121,19 @@ The app is written in Swift with SwiftUI and AppKit, and has no dependencies. Op
 swift test
 ```
 
-`./build.sh` builds `build/Maccydoro.app` without installing it.
+`./build.sh` builds `build/FocusStint.app` without installing it.
 
 To try a whole session quickly, make each "minute" last one second. This works in debug
 builds only:
 
 ```sh
-swift build && MACCYDORO_SECONDS_PER_MINUTE=1 .build/debug/Maccydoro
+swift build && FOCUSSTINT_SECONDS_PER_MINUTE=1 .build/debug/FocusStint
 ```
 
 | Path | Contents |
 | --- | --- |
-| `Sources/MaccydoroCore` | Timer, statistics and Do Not Disturb logic, without any UI |
-| `Sources/Maccydoro` | Menu bar item, setup panel, statistics window and break screen |
-| `Tests` | Tests for `MaccydoroCore` |
+| `Sources/FocusStintCore` | Timer, statistics and Do Not Disturb logic, without any UI |
+| `Sources/FocusStint` | Menu bar item, setup panel, statistics window and break screen |
+| `Tests` | Tests for `FocusStintCore` |
 | `Resources` | The app icon, and the signed shortcut that switches Focus |
 | `scripts/make-dnd-shortcut.py` | Rebuilds that shortcut |

@@ -1,4 +1,4 @@
-import MaccydoroCore
+import FocusStintCore
 import SwiftUI
 
 /// The panel under the menu bar icon: set up a session, or see the running one.
@@ -23,7 +23,7 @@ struct TimerPopover: View {
                 Spacer()
                 Button("Statistics", action: showStatistics)
             }
-            Button("Quit Maccydoro") { NSApp.terminate(nil) }
+            Button("Quit FocusStint") { NSApp.terminate(nil) }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

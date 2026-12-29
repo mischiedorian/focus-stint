@@ -1,4 +1,4 @@
-import MaccydoroCore
+import FocusStintCore
 import SwiftUI
 
 /// Totals and a heatmap of the focus time of the last year.

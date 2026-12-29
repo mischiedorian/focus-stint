@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Maccydoro</string>
+    <string>FocusStint</string>
     <key>CFBundleExecutable</key>
-    <string>Maccydoro</string>
+    <string>FocusStint</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.mischiedorian.maccydoro</string>
+    <string>com.mischiedorian.focusstint</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -19,7 +19,7 @@
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSFileProviderDomainUsageDescription</key>
-    <string>Maccydoro keeps your focus statistics in iCloud Drive, so they are safe and shared between your Macs.</string>
+    <string>FocusStint keeps your focus statistics in iCloud Drive, so they are safe and shared between your Macs.</string>
     <key>LSUIElement</key>
     <true/>
 </dict>

@@ -1,5 +1,5 @@
 import AppKit
-import MaccydoroCore
+import FocusStintCore
 import SwiftUI
 
 /// Darkens every screen during a break and shows the break timer on one of them.

@@ -6,7 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class FocusShortcut {
-    nonisolated private static let name = "Maccydoro Focus Switch"
+    nonisolated private static let name = "FocusStint Switch"
 
     /// Unknown (nil) until the first check.
     private(set) var isInstalled: Bool?

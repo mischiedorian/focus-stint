@@ -1,4 +1,4 @@
-import MaccydoroCore
+import FocusStintCore
 import SwiftUI
 
 extension Color {

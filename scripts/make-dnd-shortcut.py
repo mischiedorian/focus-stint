@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds and signs Resources/Maccydoro Focus Switch.shortcut.
+"""Builds and signs Resources/FocusStint Switch.shortcut.
 
 macOS has no public API to switch Focus, but the "Set Focus" action in Shortcuts can.
 The signed file is kept in Resources, so run this only after changing the actions
@@ -17,10 +17,10 @@ import subprocess
 import tempfile
 import uuid
 
-OUTPUT = pathlib.Path(__file__).parent.parent / "Resources" / "Maccydoro Focus Switch.shortcut"
+OUTPUT = pathlib.Path(__file__).parent.parent / "Resources" / "FocusStint Switch.shortcut"
 COMMENT = (
-    "Used by the Maccydoro menu bar app to switch Do Not Disturb and restore your last Focus. "
-    "Keep this shortcut and its name, or the option in Maccydoro stops working."
+    "Used by the FocusStint menu bar app to switch Do Not Disturb and restore your last Focus. "
+    "Keep this shortcut and its name, or the option in FocusStint stops working."
 )
 
 

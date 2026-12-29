@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MaccydoroCore
+@testable import FocusStintCore
 
 @MainActor
 struct FocusHistoryTests {
@@ -17,7 +17,7 @@ struct FocusHistoryTests {
             at: root.appending(path: "iCloud"), withIntermediateDirectories: true)
     }
 
-    var cloudFolder: URL { root.appending(path: "iCloud/Maccydoro") }
+    var cloudFolder: URL { root.appending(path: "iCloud/FocusStint") }
 
     func history(mac: String = "mac", cloud: URL? = nil) -> FocusHistory {
         FocusHistory(
@@ -73,7 +73,7 @@ struct FocusHistoryTests {
     }
 
     @Test func worksWithoutICloudDriveAndCatchesUpLater() async throws {
-        let history = history(cloud: root.appending(path: "missing/Maccydoro"))
+        let history = history(cloud: root.appending(path: "missing/FocusStint"))
         history.add(120, on: date("2026-12-29"))
         await history.sync()
         #expect(history.isInCloud == false)
@@ -85,7 +85,7 @@ struct FocusHistoryTests {
         await history.sync()
         #expect(history.isInCloud == true)
         #expect(try FileManager.default.contentsOfDirectory(
-            atPath: root.appending(path: "missing/Maccydoro").path).count == 1)
+            atPath: root.appending(path: "missing/FocusStint").path).count == 1)
     }
 
     @Test func keepsAFileItCannotRead() throws {

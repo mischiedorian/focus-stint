@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "Maccydoro",
+    name: "FocusStint",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "MaccydoroCore"),
-        .executableTarget(name: "Maccydoro", dependencies: ["MaccydoroCore"]),
-        .testTarget(name: "MaccydoroCoreTests", dependencies: ["MaccydoroCore"]),
+        .target(name: "FocusStintCore"),
+        .executableTarget(name: "FocusStint", dependencies: ["FocusStintCore"]),
+        .testTarget(name: "FocusStintCoreTests", dependencies: ["FocusStintCore"]),
     ]
 )
