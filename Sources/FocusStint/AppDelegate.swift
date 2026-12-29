@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
     private let history = FocusHistory(localFile: AppDelegate.historyFile, cloudFolder: AppDelegate.cloudFolder)
-    private let preferences = Preferences()
+    private let preferences = Preferences(cloudFolder: AppDelegate.cloudFolder)
     private var windows: [NSWindow] = []
     private lazy var statisticsWindow = makeWindow("Focus statistics", StatisticsView(history: history))
     private lazy var settingsWindow = makeWindow("Settings", SettingsView(preferences: preferences))
@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         showPopoverOncePlaced()
         Task { await history.sync() }
+        Task { await preferences.sync() }
     }
 
     /// At launch macOS needs a moment to place the menu bar icon, and a popover can't
@@ -98,6 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         PanelBackground.add(to: popover)
         popover.contentViewController?.view.window?.makeKey()
         if doNotDisturb.isEnabled { Task { await focusShortcut.refresh() } }
+        Task { await preferences.sync() }
     }
 
     private func showStatistics() {
@@ -107,6 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func showSettings() {
         show(settingsWindow)
+        Task { await preferences.sync() }
     }
 
     private func show(_ window: NSWindow) {

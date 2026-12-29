@@ -36,9 +36,18 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
             } footer: {
-                Text("The break screen is always dark.")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("The break screen is always dark.")
+                    if preferences.isInCloud == false {
+                        Label(
+                            "iCloud Drive can't be reached. Your settings are saved on this Mac.",
+                            systemImage: "exclamationmark.icloud")
+                    } else {
+                        Label("Shared with your other Macs through iCloud Drive.", systemImage: "icloud")
+                    }
+                }
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)

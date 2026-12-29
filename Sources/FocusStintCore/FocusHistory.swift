@@ -140,11 +140,7 @@ actor CloudFolder {
     /// Writes this Mac's file and returns the seconds per day of all other Macs.
     func exchange(_ own: HistoryFile) throws -> [String: Int] {
         let files = FileManager.default
-        // Without iCloud Drive its folder doesn't exist. Don't create a fake one.
-        guard files.fileExists(atPath: url.deletingLastPathComponent().path) else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-        try files.createDirectory(at: url, withIntermediateDirectories: true)
+        try files.createCloudFolder(at: url)
 
         let ownName = "\(own.id).json"
         if own != lastWritten, !own.days.isEmpty {
@@ -153,7 +149,7 @@ actor CloudFolder {
         }
 
         let names = try files.contentsOfDirectory(atPath: url.path)
-            .filter { $0.hasSuffix(".json") && $0 != ownName }
+            .filter { $0.hasSuffix(".json") && $0 != ownName && $0 != SettingsFile.name }
         others = others.filter { names.contains($0.key) }
         for name in names {
             // Keep the last known version when a file can't be read right now.

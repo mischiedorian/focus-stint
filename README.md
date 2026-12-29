@@ -73,6 +73,8 @@ Click **Settings…** in the panel to change:
 - **Appearance:** Light, Dark, or System to follow your Mac. The break screen is always
   dark.
 
+Both are saved in iCloud Drive and shared between your Macs. The latest change wins.
+
 ### Statistics
 
 The panel shows how long you focused today. Click **Statistics** for your totals, your
@@ -118,7 +120,7 @@ git pull
 Quit FocusStint from its panel, then delete it from Applications. If you used Do Not
 Disturb, also delete **FocusStint Switch** in the Shortcuts app.
 
-To delete your statistics too, remove the **FocusStint** folder from iCloud Drive and from
+To delete your statistics and settings too, remove the **FocusStint** folder from iCloud Drive and from
 `~/Library/Application Support`.
 
 ## Development
