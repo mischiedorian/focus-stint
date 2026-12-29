@@ -15,6 +15,7 @@ a few more minutes.
 - Suggests a break of one fifth of your focus time: 10 minutes for 50, 5 for 25
 - Shows the countdown in the menu bar
 - Darkens every connected screen during a break and blocks clicks on the apps behind
+- Shows how much you focused each day of the last year, saved in iCloud Drive
 - Can turn on Do Not Disturb while you focus, then bring back the Focus you had before
 
 ## Install
@@ -63,6 +64,21 @@ To start it automatically, add it in **System Settings > General > Login Items**
 
 If your Mac sleeps past the end of the focus time, that sleep counts as break time.
 
+### Statistics
+
+The panel shows how long you focused today. Click **Statistics** for your totals, your
+streak of days in a row, and a heatmap of the last year. Point at a day to see its hours
+and minutes.
+
+![The statistics window: totals above a heatmap with one square per day, darker for days with less focus](docs/statistics.png)
+
+Only focus time counts: not breaks, and not time while your Mac sleeps. If you stop early,
+the minutes you did still count.
+
+Your statistics are saved in the **Maccydoro** folder in iCloud Drive. If you use Maccydoro
+on several Macs with the same Apple Account, their time is added together. Without iCloud
+Drive, they stay on your Mac.
+
 ### Do Not Disturb
 
 Tick **Do Not Disturb during focus** to silence notifications while you work. It is off by
@@ -93,6 +109,9 @@ git pull
 Quit Maccydoro from its panel, then delete it from Applications. If you used Do Not
 Disturb, also delete **Maccydoro Focus Switch** in the Shortcuts app.
 
+To delete your statistics too, remove the **Maccydoro** folder from iCloud Drive and from
+`~/Library/Application Support`.
+
 ## Development
 
 The app is written in Swift with SwiftUI and AppKit, and has no dependencies. Open
@@ -113,8 +132,8 @@ swift build && MACCYDORO_SECONDS_PER_MINUTE=1 .build/debug/Maccydoro
 
 | Path | Contents |
 | --- | --- |
-| `Sources/MaccydoroCore` | Timer and Do Not Disturb logic, without any UI |
-| `Sources/Maccydoro` | Menu bar item, setup panel and break screen |
+| `Sources/MaccydoroCore` | Timer, statistics and Do Not Disturb logic, without any UI |
+| `Sources/Maccydoro` | Menu bar item, setup panel, statistics window and break screen |
 | `Tests` | Tests for `MaccydoroCore` |
 | `Resources` | The app icon, and the signed shortcut that switches Focus |
 | `scripts/make-dnd-shortcut.py` | Rebuilds that shortcut |

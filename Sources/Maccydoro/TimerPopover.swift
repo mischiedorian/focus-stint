@@ -6,6 +6,8 @@ struct TimerPopover: View {
     let session: PomodoroSession
     let doNotDisturb: DoNotDisturb
     let focusShortcut: FocusShortcut
+    let history: FocusHistory
+    let showStatistics: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
@@ -15,6 +17,12 @@ struct TimerPopover: View {
                 RunningView(session: session)
             }
             Divider()
+            HStack {
+                Text("Today: \(focusText(seconds: history.seconds(on: Date())))")
+                    .monospacedDigit()
+                Spacer()
+                Button("Statistics", action: showStatistics)
+            }
             Button("Quit Maccydoro") { NSApp.terminate(nil) }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)

@@ -10,7 +10,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private lazy var overlay = OverlayController(session: session)
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
+    private let history = FocusHistory(localFile: AppDelegate.historyFile, cloudFolder: AppDelegate.cloudFolder)
+    private var statisticsWindow: NSWindow?
     private var previousApp: NSRunningApplication?
+    private var wasFocusing = false
     private var ticker: Timer?
     private var activity: NSObjectProtocol?
 
@@ -26,16 +29,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
 
         let content = NSHostingController(rootView: TimerPopover(
-            session: session, doNotDisturb: doNotDisturb, focusShortcut: focusShortcut))
+            session: session, doNotDisturb: doNotDisturb, focusShortcut: focusShortcut,
+            history: history, showStatistics: { [weak self] in self?.showStatistics() }))
         content.sizingOptions = .preferredContentSize
         popover.contentViewController = content
         popover.behavior = .transient
         popover.delegate = self
 
         session.onUpdate = { [weak self] in self?.sync() }
+        session.onFocused = { [weak self] seconds, date in self?.history.add(seconds, on: date) }
         session.onBreakFinished = { NSSound(named: "Glass")?.play() }
 
         showPopoverOncePlaced()
+        Task { await history.sync() }
     }
 
     /// At launch macOS needs a moment to place the menu bar icon, and a popover can't
@@ -54,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Otherwise the next tick would turn it on again while we wait.
         session.cancel()
+        history.save()
         guard doNotDisturb.needsCleanup else { return .terminateNow }
         Task {
             await doNotDisturb.finish()
@@ -85,6 +92,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if doNotDisturb.isEnabled { Task { await focusShortcut.refresh() } }
     }
 
+    private func showStatistics() {
+        // The new window gets the keyboard, not the app that was in use before.
+        previousApp = nil
+        popover.performClose(nil)
+
+        let window = statisticsWindow ?? makeStatisticsWindow()
+        statisticsWindow = window
+        // Closing the panel makes the app in use before active again, and a plain
+        // activate() leaves the window behind it.
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        Task { await history.sync() }
+    }
+
+    private func makeStatisticsWindow() -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: StatisticsView(history: history)))
+        window.title = "Focus statistics"
+        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.isReleasedWhenClosed = false
+        window.center()
+        return window
+    }
+
     /// Gives the keyboard back to the app that was in use, unless another one was clicked.
     func popoverDidClose(_ notification: Notification) {
         if NSApp.isActive, let previousApp, previousApp != .current {
@@ -100,7 +130,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         statusItem.button?.title = isIdle ? "" : " \(session.remainingText)"
         let justStarted = !isIdle && ticker == nil
         setTicking(!isIdle)
-        doNotDisturb.update(isFocusing: !isIdle && !session.isOnBreak)
+        let isFocusing = !isIdle && !session.isOnBreak
+        doNotDisturb.update(isFocusing: isFocusing)
+        if wasFocusing, !isFocusing { Task { await history.sync() } }
+        wasFocusing = isFocusing
 
         if justStarted || session.isOnBreak { popover.performClose(nil) }
         if session.isOnBreak {
@@ -130,6 +163,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     @objc private func tick() {
         session.tick()
+    }
+
+    private static var historyFile: URL {
+        dataFolder.appending(path: "history.json")
+    }
+
+    private static var cloudFolder: URL {
+        guard secondsPerMinute == 60 else { return dataFolder.appending(path: "iCloud") }
+        return .homeDirectory.appending(path: "Library/Mobile Documents/com~apple~CloudDocs/Maccydoro")
+    }
+
+    /// Shortened test sessions must not end up in the real statistics.
+    private static var dataFolder: URL {
+        secondsPerMinute == 60
+            ? .applicationSupportDirectory.appending(path: "Maccydoro")
+            : .temporaryDirectory.appending(path: "Maccydoro")
     }
 
     /// Debug builds can shorten a "minute" to try the whole cycle quickly.

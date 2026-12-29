@@ -26,6 +26,8 @@ public final class PomodoroSession {
 
     /// Called after every tick or phase change.
     @ObservationIgnored public var onUpdate: (() -> Void)?
+    /// Called with the seconds just focused and the time they ended, on every tick.
+    @ObservationIgnored public var onFocused: ((TimeInterval, Date) -> Void)?
     /// Called when a break runs to its end, but not when it is skipped.
     @ObservationIgnored public var onBreakFinished: (() -> Void)?
 
@@ -99,6 +101,7 @@ public final class PomodoroSession {
     }
 
     public func tick(at date: Date = Date()) {
+        if case .focus(let end) = phase { reportFocus(from: now, to: min(date, end)) }
         now = date
         let wasOnBreak = isOnBreak
 
@@ -144,6 +147,13 @@ public final class PomodoroSession {
     }
 
     // MARK: Private
+
+    /// Ticks come several times a second. A long gap means the Mac was asleep, which is
+    /// not focus time.
+    private func reportFocus(from start: Date, to end: Date) {
+        let seconds = end.timeIntervalSince(start)
+        if seconds > 0, seconds <= 10 { onFocused?(seconds, end) }
+    }
 
     private var breakLength: TimeInterval { Double(breakMinutes) * secondsPerMinute }
 
